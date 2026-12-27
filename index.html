@@ -14,6 +14,15 @@
 <meta property="og:description" content="Building science and (day)lighting at Tokyo University of Science. Walk through a quiet Tokyo neighbourhood to find the work." />
 <meta property="og:image" content="https://daylightlab.jp/og.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
+<script>
+/* Does this visit begin indoors (src/room/entrance.js)?  The first one does, unless it asks for something else or for less motion.  Decided here,
+ * so that the page is dark from its first moment and not only once everything has been loaded. */
+try {
+  const q = new URLSearchParams(location.search), o = q.get('opening');
+  if (o === '' || o === 'room' || (o === null && !['noopening', 'nolight', 't', 'weather', 'fixedres'].some((k) => q.has(k)) && location.hash.length < 2
+    && !matchMedia('(prefers-reduced-motion: reduce)').matches && !localStorage.getItem('dl-room'))) document.documentElement.classList.add('indoors');
+} catch { /* nowhere to remember it: rather never than every time */ }
+</script>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   html, body {
@@ -22,6 +31,12 @@
     font-family: 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Segoe UI', system-ui, sans-serif;
     color: #3a3350;
   }
+  .indoors, .indoors body { background: #000; }
+  /* the first seconds in the dark, before anything has been loaded: what an eye that comes in from the day makes out of the room (a small blurred
+   * still of it, 64 by 36, kept five times too bright so that it compresses well); src/room/entrance.js goes on from there */
+  #dusk { display: none; position: fixed; inset: -32px; z-index: 0; pointer-events: none; }
+  .indoors #dusk { display: block; background: #000 url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHCAkIBgoJCAkMCwoMDxoRDw4ODx8WGBMaJSEnJiQhJCMpLjsyKSw4LCMkM0Y0OD0/QkNCKDFITUhATTtBQj//2wBDAQsMDA8NDx4RER4/KiQqPz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz//wAARCAAkAEADASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAgYABAUBBwP/xAArEAACAQMDAgYABwAAAAAAAAABAgMABBEFITESEwYiMkFRYRQzQmJxodH/xAAXAQADAQAAAAAAAAAAAAAAAAAAAgMB/8QAGhEBAQADAQEAAAAAAAAAAAAAAAECERIhMf/aAAwDAQACEQMRAD8A8l7L5OBxRJbyOSAOKbItLQTEZ64m335zV2PS7cXEZVApIbeq8AjtDJH6kIoN/enDWbN/wqMpR4C586qAwOTVbTfDz6jehI16EJ837aOLtm9Fpf7osZpi1zw3Jp1y0auXAXqBCnf6pe7TqxUgjHtS2WX0T0SKBuaFlLZ6BsPmrasWABQfxirsVvbND5gMk+/NGgYoTxV6AA3KZ28hPP2KWhq6L6VYn2zRxa+yT57Yz04G/wB1bqNpsvLaN7WMKi4jOWTGzc/7V3T7mzsYIhFAIssGYA8nBpKm8QyyxNHhVB+KoSatcFvzGAHGDTTORLLHfx6Jd3dnN3ZpOkOABgncikbUWtxeyOLeMqT+k7VlzTy3LDrnZj8Heuw2jF24J9uo0uV6+NnkWriWBYQIoUViM5FFBP3LcMwAO42FVxb3qNgRscDHlOaOa3u1VFlVl6/TgUuqNxkgmgkYhkP3UqVM77AnHNTJqVKaFdQlSWBwRvWjZSMxBJ3qVKbFlbUTkYIodMkaaSaaQ5cMUB+APipUqhH/2Q==) center / cover; filter: blur(12px) brightness(.2); animation: dusk 1.8s ease-in both; }
+  @keyframes dusk { from { opacity: 0; } }
   #view { display: block; width: 100vw; height: 100vh; }
 
   .hud { position: fixed; inset: 0; pointer-events: none; }
@@ -480,7 +495,7 @@
     .overlay, .menu-action { transition: none; }
   }
 </style>
-  <script type="module" crossorigin src="./assets/index-DEnBcs3A.js"></script>
+  <script type="module" crossorigin src="./assets/index-DMaaPhGH.js"></script>
 </head>
 <body>
 <noscript><div style="padding:32px;max-width:640px;font:15px/1.7 system-ui,sans-serif;color:#3a334e;background:#fbf5ea;height:100%;overflow:auto">
@@ -489,5 +504,6 @@
 <p>donghyun.kim@rs.tus.ac.jp · <a href="https://scholar.google.com/citations?user=qFFf1GEAAAAJ&amp;hl=en">Google Scholar</a> · <a href="https://www.linkedin.com/in/donghkim">LinkedIn</a> · <a href="https://github.com/dhkim-research">GitHub</a></p>
 <p>This site is a 3D walk and needs JavaScript. The full text version is at <a href="classic/">daylightlab.jp/classic</a>.</p></div></noscript>
   <canvas id="view"></canvas>
+  <div id="dusk" aria-hidden="true"></div>
 </body>
 </html>
