@@ -7,7 +7,7 @@
 <meta name="description" content="Dong Hyun Kim — building science and (day)lighting, Daylight Lab, Tokyo University of Science. A walk through a quiet Tokyo neighbourhood." />
 <link rel="canonical" href="https://daylightlab.jp/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500&display=swap" />
+<link id="fonts" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500&display=swap" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://daylightlab.jp/" />
 <meta property="og:title" content="Dong Hyun Kim · Daylight Lab" />
@@ -22,6 +22,12 @@ try {
   if (o === '' || o === 'room' || (o === null && !['noopening', 'nolight', 't', 'weather', 'fixedres'].some((k) => q.has(k)) && location.hash.length < 2
     && !matchMedia('(prefers-reduced-motion: reduce)').matches && !localStorage.getItem('dl-room'))) document.documentElement.classList.add('indoors');
 } catch { /* nowhere to remember it: rather never than every time */ }
+/* The shaders are begun with at once, by a helper that does nothing else, long before the town's own program has come (tools/kiln/bake.js).  Not where they would not be kept for the page: Firefox; nor where a helper has no graphics card: Safari before 17 */
+try {
+  if (!/[?&]nokiln\b/.test(location.search) && self.OffscreenCanvas && !/Firefox/.test(navigator.userAgent) && !(/Safari/.test(navigator.userAgent) && /Version\/(\d+)/.exec(navigator.userAgent)?.[1] < 17)) {
+    const w = new Worker('first/kiln.js'), K = window.__kiln = { w, said: [] }; w.onmessage = (e) => K.said.push(e.data); w.onerror = (e) => { e.preventDefault?.(); K.said.push({ here: false }); };
+  }
+} catch { /* then the page makes them itself */ }
 </script>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -38,6 +44,10 @@ try {
   .indoors #dusk { display: block; background: #000 url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHCAkIBgoJCAkMCwoMDxoRDw4ODx8WGBMaJSEnJiQhJCMpLjsyKSw4LCMkM0Y0OD0/QkNCKDFITUhATTtBQj//2wBDAQsMDA8NDx4RER4/KiQqPz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz//wAARCAAkAEADASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAgYABAUBBwP/xAArEAACAQMDAgYABwAAAAAAAAABAgMABBEFITESEwYiMkFRYRQzQmJxodH/xAAXAQADAQAAAAAAAAAAAAAAAAAAAgMB/8QAGhEBAQADAQEAAAAAAAAAAAAAAAECERIhMf/aAAwDAQACEQMRAD8A8l7L5OBxRJbyOSAOKbItLQTEZ64m335zV2PS7cXEZVApIbeq8AjtDJH6kIoN/enDWbN/wqMpR4C586qAwOTVbTfDz6jehI16EJ837aOLtm9Fpf7osZpi1zw3Jp1y0auXAXqBCnf6pe7TqxUgjHtS2WX0T0SKBuaFlLZ6BsPmrasWABQfxirsVvbND5gMk+/NGgYoTxV6AA3KZ28hPP2KWhq6L6VYn2zRxa+yT57Yz04G/wB1bqNpsvLaN7WMKi4jOWTGzc/7V3T7mzsYIhFAIssGYA8nBpKm8QyyxNHhVB+KoSatcFvzGAHGDTTORLLHfx6Jd3dnN3ZpOkOABgncikbUWtxeyOLeMqT+k7VlzTy3LDrnZj8Heuw2jF24J9uo0uV6+NnkWriWBYQIoUViM5FFBP3LcMwAO42FVxb3qNgRscDHlOaOa3u1VFlVl6/TgUuqNxkgmgkYhkP3UqVM77AnHNTJqVKaFdQlSWBwRvWjZSMxBJ3qVKbFlbUTkYIodMkaaSaaQ5cMUB+APipUqhH/2Q==) center / cover; filter: blur(12px) brightness(.2); animation: dusk 1.8s ease-in both; }
   @keyframes dusk { from { opacity: 0; } }
   #view { display: block; width: 100vw; height: 100vh; }
+  /* and the first moment in the street: a small still of it at this minute and in this weather (tools/first.cjs), until the town itself is there (src/main.js) */
+  #first { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: center / auto 100% no-repeat; opacity: 0; transition: opacity .2s; }
+  #first.on { opacity: 1; }
+  #first.gone { opacity: 0; transition: opacity .3s ease-in-out; }
 
   .hud { position: fixed; inset: 0; pointer-events: none; }
 
@@ -495,7 +505,7 @@ try {
     .overlay, .menu-action { transition: none; }
   }
 </style>
-  <script type="module" crossorigin src="./assets/index-dSbJiqtr.js"></script>
+  <script type="module" crossorigin src="./assets/index-BFa0OSmt.js"></script>
 </head>
 <body>
 <noscript><div style="padding:32px;max-width:640px;font:15px/1.7 system-ui,sans-serif;color:#3a334e;background:#fbf5ea;height:100%;overflow:auto">
@@ -505,5 +515,38 @@ try {
 <p>This site is a 3D walk and needs JavaScript. The full text version is at <a href="classic/">daylightlab.jp/classic</a>.</p></div></noscript>
   <canvas id="view"></canvas>
   <div id="dusk" aria-hidden="true"></div>
+  <div id="first" aria-hidden="true"></div>
+  <script>
+  /* Which still is the true one?  The sun's place over Tokyo at this minute says which (as in tools/first.cjs), and the weather there: asked for at once, src/site/daylight.js uses the same answer.
+   * As long as that is not known, nothing is shown, but for no longer than a second.  At night: the hour, and where the moon is, if there is a bright one. */
+  (() => {
+    const q = new URLSearchParams(location.search), R = Math.PI / 180, forced = q.get('weather'), KIND = (c) => [71, 73, 75, 77, 85, 86].includes(c) ? 'snow' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 ? 'rain' : c === 3 || c === 45 || c === 48 ? 'cloudy' : 'clear';
+    let kept = null; try { kept = JSON.parse(sessionStorage.getItem('dl-weather2')); if (Date.now() - kept.at > 9e5) kept = null; } catch { /* optional */ }
+    const ask = forced || kept ? null : window.__weather = fetch('https://api.open-meteo.com/v1/forecast?latitude=35.6998&longitude=139.7414&current=temperature_2m,weather_code,cloud_cover&hourly=precipitation&past_hours=6&forecast_hours=1&timezone=Asia%2FTokyo').then((r) => { if (!r.ok) throw new Error('weather ' + r.status); return r.json(); }); ask?.catch(() => {});
+    let now = Date.now(); if (/^\d{1,2}:\d{2}$/.test(q.get('t') || '')) { const [h, m] = q.get('t').split(':').map(Number); now = Math.floor((now + 324e5) / 864e5) * 864e5 - 324e5 + (h * 60 + m) * 6e4; }
+    const n = now / 864e5 - 10957.5, g = (357.529 + 0.98560028 * n) * R, l = (280.459 + 0.98564736 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, e = 23.439 * R, turn = (18.697374558 + 24.06570982441908 * n) * 15 + 139.7414, wrap = (a) => ((a % 360) + 540) % 360 - 180;
+    /** declination and hour angle of what stands at that ecliptic longitude */
+    const at = (l) => [Math.asin(Math.sin(e) * Math.sin(l)) / R, wrap(turn - Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / R)], height = (d, h) => Math.asin(Math.sin(35.6998 * R) * Math.sin(d * R) + Math.cos(35.6998 * R) * Math.cos(d * R) * Math.cos(h * R)) / R;
+    /* which shaders are wanted first (tools/kiln/bake.js): those of the first picture, in the light there is now; then the people's; whatever else there is may come last.  When it turns out to rain, those of the wet street next.
+     * A telephone gets no more than it needs; and where there are few hands to do it, the rest waits until the town is there */
+    const [d, h] = at(l), a = height(d, h), inside = document.documentElement.classList.contains('indoors'), oven = window.__kiln?.w, wet = (kind) => { if (/rain|snow/.test(kind)) oven?.postMessage({ order: ['wet'] }); };
+    const few = matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4, soon = inside ? ['room', 'street', 'day'] : ['street', ...(a > 9 ? ['day'] : a < 2 ? ['night'] : ['day', 'night'])];
+    oven?.postMessage({ order: [...new Set([...soon, ...(inside ? ['crowd', 'walker'] : ['walker', 'crowd']), ...(few ? [] : ['near']), 'day', 'night', ...(few ? [] : ['wet', 'rest', 'spare', 'paper', 'train'])])], only: true, even: q.has('kiln'), ...(navigator.hardwareConcurrency < 6 ? { rest: soon.length } : {}) });
+    if (forced) wet(forced); else if (kept) wet(KIND(kept.w.code)); else ask.then((j) => wet(KIND(j.current?.weather_code)), () => {});
+    if (inside || q.has('opening') || q.has('nofirst') || innerWidth / innerHeight > 2.42) return;      // (a very wide window sees more of the street than there is on them)
+    const show = (kind) => {
+      const clear = kind === 'clear', D = [-23.4, -12, 0, 12, 23.4], apart = (D, H) => Math.acos(Math.min(1, Math.sin(d * R) * Math.sin(D * R) + Math.cos(d * R) * Math.cos(D * R) * Math.cos((h - H) * R))) / R; let name = '', least = 1e9;
+      for (let i = 0; i < 5; i++) for (let k = -28; k <= 28; k++) {        // the nearest there is, while it is low its height counting double (the light at dusk); under a grey sky, without shadows, only the height, and there are fewer
+        const e = height(D[i], k * 5); if (e < -12.9 || k * h < 0 || (!clear && (Math.abs(D[i] - d) > 11.8 || i % 2 || (k % 4 && e > 10.4)))) continue; const off = Math.hypot((clear && a > 12 ? 0 : 2) * (e - a), clear ? apart(D[i], k * 5) : 0); if (off < least) { least = off; name = `d${i}_${k}`; }
+      }
+      if (a < -12.9) {
+        const hour = new Date(now + 324e5), by = clear ? 2 : 4, H = Math.round((hour.getUTCHours() + hour.getUTCMinutes() / 60) / by) * by, age = ((now / 864e5 - 10962.76) / 29.530589 % 1 + 1) % 1, [md, mh] = at(l + age * 360 * R), up = height(md, mh); name = `n${H === 16 ? 20 : H === 8 ? 4 : H % 24}_${clear && (1 - Math.cos(age * 360 * R)) / 2 > 0.4 && up > 6 ? (mh < -40 ? 1 : mh < 40 ? 2 : 3) : 0}`;
+      }
+      const im = new Image(), from = (n) => { im.src = `first/${clear ? '' : kind + '_'}${n}.webp`; }; im.onload = () => { const f = document.getElementById('first'); if (f && !f.classList.contains('gone')) { f.style.backgroundImage = `url(${im.src})`; f.classList.add('on'); } }; im.onerror = () => { im.onerror = null; if (name[0] === 'n') from(name.replace(/.$/, '0')); }; from(name);
+    };
+    let shown = ''; const look = (kind) => { clearTimeout(late); if (kind !== shown) show(shown = kind); }, late = setTimeout(() => look('clear'), forced || kept ? 0 : 900);      // (an answer that takes long: a clear sky till then, as in the street itself)
+    if (forced) look(forced === 'partly' ? 'clear' : forced); else if (kept) look(KIND(kept.w.code)); else ask.then((j) => look(KIND(j.current?.weather_code)), () => look(shown || 'clear'));
+  })();
+  </script>
 </body>
 </html>
